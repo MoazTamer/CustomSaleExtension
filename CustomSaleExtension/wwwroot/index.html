@@ -1,0 +1,608 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom Sale Extension - نظام إدارة المبيعات</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #eee;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: #f5f5f5;
+            border: none;
+            cursor: pointer;
+            border-radius: 8px 8px 0 0;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+            .tab:hover {
+                background: #e0e0e0;
+            }
+
+            .tab.active {
+                background: #667eea;
+                color: white;
+            }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+            .tab-content.active {
+                display: block;
+            }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+            input:focus, select:focus, textarea:focus {
+                outline: none;
+                border-color: #667eea;
+            }
+
+        .btn {
+            padding: 12px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+
+            .btn:hover {
+                background: #5568d3;
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            }
+
+        .btn-success {
+            background: #10b981;
+        }
+
+            .btn-success:hover {
+                background: #059669;
+            }
+
+        .btn-danger {
+            background: #ef4444;
+        }
+
+            .btn-danger:hover {
+                background: #dc2626;
+            }
+
+        .btn-secondary {
+            background: #6b7280;
+        }
+
+            .btn-secondary:hover {
+                background: #4b5563;
+            }
+
+        .order-line {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 2px dashed #ddd;
+        }
+
+        .order-line-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+
+            .result.success {
+                background: #d1fae5;
+                border: 2px solid #10b981;
+                color: #065f46;
+            }
+
+            .result.error {
+                background: #fee2e2;
+                border: 2px solid #ef4444;
+                color: #991b1b;
+            }
+
+        .orders-grid {
+            display: grid;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .order-card {
+            background: #f9fafb;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #e5e7eb;
+            transition: all 0.3s;
+        }
+
+            .order-card:hover {
+                border-color: #667eea;
+                box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+            }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .order-title {
+            font-size: 1.3em;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .order-amount {
+            font-size: 1.4em;
+            color: #10b981;
+            font-weight: bold;
+        }
+
+        .order-info {
+            margin-bottom: 10px;
+        }
+
+            .order-info strong {
+                color: #4b5563;
+            }
+
+        .delivery-note {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-right: 4px solid #667eea;
+        }
+
+        .settings-box {
+            background: #f9fafb;
+            padding: 25px;
+            border-radius: 10px;
+            border: 2px solid #e5e7eb;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #f9fafb;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛒 Custom Sale Extension</h1>
+        <p class="subtitle">Sales Order Management System with Delivery Notes</p>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('create')">Create New Order</button>
+            <button class="tab" onclick="showTab('list')">View Orders</button>
+            <button class="tab" onclick="showTab('credit')">Credit Note</button>
+            <button class="tab" onclick="showTab('settings')">Settings</button>
+        </div>
+
+        <div id="create" class="tab-content active">
+            <h2>Create New Sales Order</h2>
+            <form id="createOrderForm">
+                <div class="form-group">
+                    <label>Order Name:</label>
+                    <input type="text" id="orderName" required placeholder="e.g., SO001">
+                </div>
+
+                <div class="form-group">
+                    <label>Customer:</label>
+                    <select id="partnerId" required>
+                        <option value="">Select Customer...</option>
+                        <option value="1">Demo Customer 1</option>
+                        <option value="2">Demo Customer 2</option>
+                    </select>
+                </div>
+
+                <h3>Order Details (Order Lines)</h3>
+                <div id="orderLinesContainer"></div>
+
+                <button type="button" class="btn btn-secondary" onclick="addOrderLine()">+ Add Product</button>
+                <button type="submit" class="btn btn-success">Create Order</button>
+
+                <div id="createResult" class="result"></div>
+            </form>
+        </div>
+
+        <div id="list" class="tab-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2>Recent Orders</h2>
+                <button class="btn" onclick="loadOrders()">Refresh List</button>
+            </div>
+            <div id="ordersContainer" class="loading">Loading orders...</div>
+        </div>
+
+        <div id="credit" class="tab-content">
+            <h2>Create Credit Note</h2>
+            <form id="creditNoteForm">
+                <div class="form-group">
+                    <label>Order ID:</label>
+                    <input type="number" id="saleOrderId" required placeholder="Enter order ID">
+                </div>
+
+                <div class="form-group">
+                    <label>Return Reason:</label>
+                    <textarea id="reason" required placeholder="Enter return reason..." rows="4"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-danger">Create Credit Note</button>
+
+                <div id="creditResult" class="result"></div>
+            </form>
+        </div>
+
+        <div id="settings" class="tab-content">
+            <h2>System Settings</h2>
+            <div class="settings-box">
+                <h3>Allowed Return Period (Days)</h3>
+                <p style="color: #666; margin: 10px 0;">Current value: <strong id="currentDays">Loading...</strong> days</p>
+
+                <form id="settingsForm" style="margin-top: 20px;">
+                    <div class="form-group">
+                        <label>New Days Limit:</label>
+                        <input type="number" id="returnDaysLimit" required min="1" placeholder="e.g., 30">
+                    </div>
+
+                    <button type="submit" class="btn btn-success">Save Changes</button>
+                </form>
+
+                <div id="settingsResult" class="result"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'https://localhost:7131/api';
+
+        let orderLineCount = 0;
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+
+            if (tabName === 'list') loadOrders();
+            if (tabName === 'settings') loadSettings();
+        }
+
+        function addOrderLine() {
+            orderLineCount++;
+            const container = document.getElementById('orderLinesContainer');
+            const lineDiv = document.createElement('div');
+            lineDiv.className = 'order-line';
+            lineDiv.id = `line${orderLineCount}`;
+            lineDiv.innerHTML = `
+                    <div class="order-line-header">
+                        <strong>Product ${orderLineCount}</strong>
+                        <button type="button" class="btn btn-danger" onclick="removeOrderLine(${orderLineCount})">Delete</button>
+                    </div>
+                    <div class="form-group">
+                        <label>Product Name:</label>
+                        <input type="text" class="productName" required placeholder="e.g., HP Laptop">
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div class="form-group">
+                            <label>Quantity:</label>
+                            <input type="number" class="quantity" required min="1" value="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Unit Price:</label>
+                            <input type="number" class="unitPrice" required min="0" step="0.01" placeholder="0.00">
+                        </div>
+                    </div>
+                `;
+            container.appendChild(lineDiv);
+        }
+
+        function removeOrderLine(id) {
+            document.getElementById(`line${id}`).remove();
+        }
+
+        document.getElementById('createOrderForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const orderLines = [];
+            document.querySelectorAll('.order-line').forEach(line => {
+                orderLines.push({
+                    productName: line.querySelector('.productName').value,
+                    quantity: parseInt(line.querySelector('.quantity').value),
+                    unitPrice: parseFloat(line.querySelector('.unitPrice').value)
+                });
+            });
+
+            if (orderLines.length === 0) {
+                showResult('createResult', 'error', 'You must add at least one product!');
+                return;
+            }
+
+            const data = {
+                name: document.getElementById('orderName').value,
+                partnerId: parseInt(document.getElementById('partnerId').value),
+                orderLines: orderLines
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/SaleOrder`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showResult('createResult', 'success', `Order created successfully! Order ID: ${result.data.id}`);
+                    document.getElementById('createOrderForm').reset();
+                    document.getElementById('orderLinesContainer').innerHTML = '';
+                    orderLineCount = 0;
+                } else {
+                    showResult('createResult', 'error', result.message);
+                }
+            } catch (error) {
+                showResult('createResult', 'error', 'Server connection error: ' + error.message);
+            }
+        });
+
+        async function loadOrders() {
+            const container = document.getElementById('ordersContainer');
+            container.innerHTML = '<div class="loading">Loading orders...</div>';
+
+            try {
+                const response = await fetch(`${API_BASE}/SaleOrder/latest?count=10`);
+                const result = await response.json();
+
+                if (result.success && result.data.length > 0) {
+                    container.innerHTML = '<div class="orders-grid">' +
+                        result.data.map(order => `
+                                <div class="order-card">
+                                    <div class="order-header">
+                                        <div class="order-title">${order.name}</div>
+                                        <div class="order-amount">${order.amountTotal.toFixed(2)} EGP</div>
+                                    </div>
+                                    <div class="order-info"><strong>Customer:</strong> ${order.partnerName}</div>
+                                    <div class="order-info"><strong>Date:</strong> ${new Date(order.orderDate).toLocaleString('en-US')}</div>
+                                    ${order.deliveryNote ? `<div class="delivery-note"><strong>Delivery Note:</strong><br>${order.deliveryNote}</div>` : ''}
+                                    ${order.orderLines.length > 0 ? `
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th>Product</th>
+                                                    <th>Qty</th>
+                                                    <th>Price</th>
+                                                    <th>Total</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                ${order.orderLines.map(line => `
+                                                    <tr>
+                                                        <td>${line.productName}</td>
+                                                        <td>${line.quantity}</td>
+                                                        <td>${line.unitPrice.toFixed(2)}</td>
+                                                        <td>${line.subtotal.toFixed(2)}</td>
+                                                    </tr>
+                                                `).join('')}
+                                            </tbody>
+                                        </table>
+                                    ` : ''}
+                                    <div style="margin-top: 15px;">
+                                        <button class="btn btn-secondary" onclick="downloadPdf(${order.id})">📄 Download PDF</button>
+                                    </div>
+                                </div>
+                            `).join('') +
+                        '</div>';
+                } else {
+                    container.innerHTML = '<p style="text-align: center; color: #666;">No orders found</p>';
+                }
+            } catch (error) {
+                container.innerHTML = `<p style="text-align: center; color: #ef4444;">Error loading orders: ${error.message}</p>`;
+            }
+        }
+
+        function downloadPdf(orderId) {
+            window.open(`${API_BASE}/SaleOrder/${orderId}/pdf`, '_blank');
+        }
+
+        document.getElementById('creditNoteForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const data = {
+                saleOrderId: parseInt(document.getElementById('saleOrderId').value),
+                reason: document.getElementById('reason').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/SaleOrder/credit-note`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showResult('creditResult', 'success', result.message);
+                    document.getElementById('creditNoteForm').reset();
+                } else {
+                    showResult('creditResult', 'error', result.message);
+                }
+            } catch (error) {
+                showResult('creditResult', 'error', 'Server connection error: ' + error.message);
+            }
+        });
+
+        async function loadSettings() {
+            try {
+                const response = await fetch(`${API_BASE}/Settings/return-days-limit`);
+                const result = await response.json();
+
+                if (result.success) {
+                    document.getElementById('currentDays').textContent = result.data;
+                    document.getElementById('returnDaysLimit').value = result.data;
+                }
+            } catch (error) {
+                document.getElementById('currentDays').textContent = 'Error loading';
+            }
+        }
+
+        document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const data = {
+                returnDaysLimit: parseInt(document.getElementById('returnDaysLimit').value)
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/Settings/return-days-limit`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showResult('settingsResult', 'success', result.message);
+                    loadSettings();
+                } else {
+                    showResult('settingsResult', 'error', result.message);
+                }
+            } catch (error) {
+                showResult('settingsResult', 'error', 'Server connection error: ' + error.message);
+            }
+        });
+
+        function showResult(elementId, type, message) {
+            const resultDiv = document.getElementById(elementId);
+            resultDiv.className = `result ${type}`;
+            resultDiv.textContent = message;
+            resultDiv.style.display = 'block';
+
+            setTimeout(() => {
+                resultDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        addOrderLine();
+    </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+@CustomSaleExtension_HostAddress = http://localhost:5124
+
+GET {{CustomSaleExtension_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
